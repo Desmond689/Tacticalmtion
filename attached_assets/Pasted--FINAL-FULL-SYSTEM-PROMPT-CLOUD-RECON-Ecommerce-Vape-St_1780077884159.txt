@@ -1,0 +1,384 @@
+🚀 FINAL FULL SYSTEM PROMPT — CLOUD RECON (Ecommerce Vape Store)
+
+You are a senior full-stack engineer.
+
+Build a FULLY WORKING, production-ready vape e-commerce website called:
+
+🛍️ CLOUD RECON
+
+Footer branding: TACTICALMOTION
+
+⚠️ IMPORTANT RULES (NON-NEGOTIABLE)
+
+This is NOT a demo.
+
+This is NOT a UI template.
+
+This is a COMPLETE WORKING SYSTEM.
+
+DO NOT generate:
+
+Blank pages
+Broken navigation
+Fake APIs
+Placeholder buttons
+Non-working login/register
+Empty admin routes
+Non-functional cart or checkout
+
+EVERYTHING must work on first load.
+
+🎨 UI STYLE (VERY IMPORTANT FIX)
+
+Make it a modern ecommerce vape shop, NOT a tech or military site.
+
+Style:
+
+Clean ecommerce layout
+Soft dark/light neutral theme
+Product-focused design
+Smooth animations
+Mobile-first UI
+Simple icons (cart, search, user)
+NO tactical, military, hacker, or tech-dashboard look
+
+Buttons must say:
+
+“Shop Now”
+“Add to Cart”
+“Checkout”
+NOT anything like deploy, mission, clearance, etc.
+🧱 TECH STACK
+
+Frontend:
+
+Next.js
+React
+TailwindCSS
+
+Backend:
+
+Node.js + Express
+
+Database:
+
+MongoDB
+
+Auth:
+
+JWT authentication
+
+Realtime:
+
+Socket.IO (chat only)
+
+Image Uploads:
+
+Cloudinary
+☁️ CLOUDINARY CONFIG
+
+Use and integrate fully:
+
+CLOUDINARY_CLOUD_NAME=dhkft0nnj
+CLOUDINARY_API_KEY=452453277896315
+CLOUDINARY_API_SECRET=LE4O41n-pP5iPGO1c-uO036TBlY
+
+ALL images must upload to Cloudinary:
+
+Products
+Order proof images
+Chat files/images
+Gift card images
+
+Store ONLY URLs in MongoDB.
+
+🧭 TOP NAVIGATION (USER SITE)
+
+Left:
+
+Logo + “Cloud Recon”
+
+Right:
+
+Search bar (WORKING LIVE SEARCH)
+Cart icon (live count updates instantly)
+Profile / Login button
+Hamburger menu (WORKING)
+📱 MOBILE NAVIGATION (BOTTOM FIXED)
+
+Must work perfectly on mobile:
+
+Home
+Products
+Cart
+Orders
+Account
+🏠 HOME PAGE
+
+Sections:
+
+1. Hero Section
+Vape store branding
+Search bar (WORKS)
+“Shop Now” button
+Instant load (no delay)
+2. Trust Section
+Authentic Products
+Fast Shipping
+Secure Payments
+Live Support
+3. Featured Products
+Admin-controlled featured products
+Product cards must show:
+Image
+Name
+Price
+Stock
+Add to Cart button
+🛒 CART SYSTEM (CRITICAL FIX)
+Add to Cart MUST:
+Work instantly
+Show toast notification:
+
+“✅ [Product Name] added to cart — View Cart”
+
+Update cart count instantly
+Save to MongoDB if logged in
+If NOT logged in:
+
+Show:
+“Please login or create an account first.”
+
+🔍 SEARCH SYSTEM (FIXED)
+Live search (no button needed)
+Filters products instantly
+Works on mobile + desktop
+🧾 PRODUCTS PAGE
+EXACTLY 2 products per row on mobile
+Responsive grid on desktop
+Category filter
+Search filter
+Product card includes:
+Image
+Name
+Price
+Stock
+Add to Cart
+💳 CHECKOUT SYSTEM (FULL FIX)
+Shipping Form:
+Full Name
+Address
+City
+Country
+Notes
+Payment Methods:
+Bitcoin
+Gift Card
+₿ BITCOIN MODE
+
+Show:
+
+QR code
+Wallet address (editable in admin settings)
+Copy button (WORKS)
+TXID input
+Upload payment proof (Cloudinary upload preview)
+
+Show warning:
+“Send exact BTC amount. Payments are manually verified.”
+
+🎁 GIFT CARD MODE
+Code input
+Image upload (Cloudinary)
+Instructions shown clearly
+PLACE ORDER FLOW (FIXED)
+
+When clicking “Place Order”:
+
+Save order to MongoDB
+Save cart items
+Save payment method
+Save TXID or gift card code
+Save uploaded images
+
+Then show:
+“✅ Order placed successfully. We will review shortly.”
+
+🔐 AUTH SYSTEM (FIXED — IMPORTANT)
+REGISTER
+Name, Email, Password
+Save user in MongoDB
+Hash password
+Auto login after signup
+LOGIN
+JWT token stored
+Redirect to homepage
+Navbar updates instantly
+LOGOUT
+Clears session properly
+👤 USER ACCOUNT
+
+User can see:
+
+Profile info
+Orders
+Order status
+Logout
+📦 ORDERS SYSTEM
+
+Each order shows:
+
+Order ID
+Items
+Total
+Payment method
+Status:
+Pending
+Awaiting Payment
+Payment Submitted
+Under Review
+Paid
+💬 CHAT SYSTEM (WHATSAPP STYLE FIX)
+Floating chat bubble (bottom right)
+If NOT logged in:
+
+“Please login to chat”
+
+If logged in:
+Realtime chat (Socket.IO)
+Typing indicator
+Online status
+File sharing (images, PDFs)
+Message history saved in MongoDB
+🧑‍💼 ADMIN LOGIN
+
+Admin:
+Email: adminhenry2400@gmail.com
+Password: Desmond12345$$
+
+Redirect to admin dashboard.
+
+🧠 ADMIN PANEL (CRITICAL — MUST NOT BREAK)
+
+Admin panel must NEVER:
+
+Go blank
+Crash
+Require refresh to load pages
+
+Must include hamburger navigation (mobile friendly)
+
+ADMIN NAVIGATION
+Dashboard
+Orders
+Products
+Users
+Chat
+Settings
+Logout
+📊 DASHBOARD
+
+Show:
+
+Total Revenue
+Total Orders
+Pending Orders
+Total Users
+Website Views
+
+Recent orders list included.
+
+📦 PRODUCT MANAGEMENT
+
+Admin can:
+
+Add product
+Edit product
+Delete product
+Upload images (Cloudinary)
+Mark featured products
+📦 ORDER MANAGEMENT
+
+Admin can:
+
+View orders
+View payment proof images
+Approve / Reject payments
+Change order status
+👥 USERS
+
+Admin can:
+
+View users (name + email only)
+Ban users
+Delete users (except admin)
+💬 ADMIN CHAT (FIXED)
+
+Layout:
+
+Left: users list (WhatsApp style)
+Right: chat window
+
+Must include:
+
+Real-time messaging
+Auto-scroll
+Mobile-friendly full screen chat
+Click user → open chat instantly
+⚙️ SETTINGS
+
+Admin can edit:
+
+Site name
+Logo
+BTC wallet address (default: bc1q8veehz4qk49dn9uc04dta9cecggh47vqfh478e)
+Footer text
+Contact info
+
+All saved to MongoDB instantly.
+
+🗄️ DATABASE MODELS
+Users
+Admins
+Products
+Orders
+Cart
+Messages
+Settings
+Analytics
+📱 MOBILE REQUIREMENTS (VERY IMPORTANT FIX)
+
+Everything must be:
+
+Fully responsive
+No zooming needed
+Buttons easy to tap
+Admin panel mobile usable
+Cart usable without horizontal scroll
+🚨 FINAL QUALITY RULES
+
+NO:
+
+Blank screens
+Broken buttons
+Fake functions
+Non-working login/register
+Broken admin pages
+Unresponsive mobile UI
+Missing API endpoints
+
+EVERYTHING MUST WORK END-TO-END.
+
+✅ FINAL RESULT
+
+A clean, modern vape ecommerce website with:
+
+Working shop
+Working cart
+Working checkout
+Working admin panel
+Working chat
+Working authentication
+Fully mobile optimized UI
+Real Cloudinary uploads
+Real MongoDB persistence

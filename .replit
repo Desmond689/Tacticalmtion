@@ -18,3 +18,10 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+CLOUDINARY_CLOUD_NAME = "dhkft0nnj"
+CLOUDINARY_API_KEY = "452453277896315"
+JWT_SECRET = "cloudrecon_jwt_secret_2025_vape_store_secure_key"
