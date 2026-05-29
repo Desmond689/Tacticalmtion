@@ -32,7 +32,6 @@ export default function Register() {
   const { toast } = useToast();
   const registerMutation = useRegister();
 
-  // Redirect if already logged in
   useEffect(() => {
     if (isAuthenticated) {
       setLocation("/");
@@ -41,11 +40,7 @@ export default function Register() {
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      password: "",
-    },
+    defaultValues: { name: "", email: "", password: "" },
   });
 
   const onSubmit = (data: RegisterFormValues) => {
@@ -54,16 +49,13 @@ export default function Register() {
       {
         onSuccess: (response) => {
           login(response.token, response.user);
-          toast({
-            title: "Clearance Granted",
-            description: "Account created successfully.",
-          });
+          toast({ title: "Account created!", description: "Welcome to Cloud Recon." });
           setLocation("/");
         },
         onError: (error: any) => {
           toast({
-            title: "Registration Failed",
-            description: error.data?.message || "Could not create account.",
+            title: "Registration failed",
+            description: error.data?.error || "Could not create account. Email may already be in use.",
             variant: "destructive",
           });
         },
@@ -73,20 +65,19 @@ export default function Register() {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4 min-h-[80vh] relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
-      
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/8 rounded-full blur-[120px] pointer-events-none" />
+
       <div className="w-full max-w-md bg-card border border-border/50 rounded-2xl shadow-2xl relative z-10 overflow-hidden">
-        <div className="p-8 pb-10">
-          <div className="flex justify-center mb-8">
-            <div className="h-16 w-16 bg-secondary/50 rounded-2xl flex items-center justify-center border border-border">
-              <UserPlus className="h-8 w-8 text-primary" />
+        <div className="p-8">
+          <div className="flex justify-center mb-6">
+            <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center border border-primary/20">
+              <UserPlus className="h-7 w-7 text-primary" />
             </div>
           </div>
-          
+
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold tracking-tight uppercase">Request Clearance</h1>
-            <p className="text-sm text-muted-foreground mt-2">Create an operative profile to access the store.</p>
+            <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
+            <p className="text-sm text-muted-foreground mt-2">Join Cloud Recon and start shopping.</p>
           </div>
 
           <Form {...form}>
@@ -96,13 +87,9 @@ export default function Register() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Full Name</FormLabel>
+                    <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="JOHN DOE" 
-                        {...field} 
-                        className="h-12 bg-background/50 border-border/50 uppercase tracking-wider" 
-                      />
+                      <Input placeholder="John Doe" {...field} className="h-12 bg-background/50" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -113,13 +100,9 @@ export default function Register() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Email</FormLabel>
+                    <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="OPERATIVE@EMAIL.COM" 
-                        {...field} 
-                        className="h-12 bg-background/50 border-border/50 uppercase tracking-wider" 
-                      />
+                      <Input type="email" placeholder="you@example.com" {...field} className="h-12 bg-background/50" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -130,35 +113,30 @@ export default function Register() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Password</FormLabel>
+                    <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input 
-                        type="password" 
-                        placeholder="••••••••" 
-                        {...field} 
-                        className="h-12 bg-background/50 border-border/50" 
-                      />
+                      <Input type="password" placeholder="••••••••" {...field} className="h-12 bg-background/50" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button 
-                type="submit" 
-                className="w-full h-12 mt-2 font-bold tracking-widest uppercase text-base hover:shadow-[0_0_15px_rgba(var(--primary),0.3)] transition-all"
+              <Button
+                type="submit"
+                className="w-full h-12 font-bold text-base"
                 disabled={registerMutation.isPending}
               >
-                {registerMutation.isPending ? "Processing..." : "Create Account"}
+                {registerMutation.isPending ? "Creating account..." : "Create Account"}
               </Button>
             </form>
           </Form>
         </div>
-        
-        <div className="bg-secondary/30 p-6 text-center border-t border-border/50">
+
+        <div className="bg-secondary/30 px-8 py-5 text-center border-t border-border/50">
           <p className="text-sm text-muted-foreground">
-            Already have clearance?{" "}
-            <Link href="/login" className="text-primary font-bold hover:underline">
-              Login
+            Already have an account?{" "}
+            <Link href="/login" className="text-primary font-semibold hover:underline">
+              Sign in
             </Link>
           </p>
         </div>

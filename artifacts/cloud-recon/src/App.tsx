@@ -18,6 +18,7 @@ import OrderDetail from "@/pages/OrderDetail";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Account from "@/pages/Account";
+import ForgotPassword from "@/pages/ForgotPassword";
 
 // Admin Pages
 import AdminDashboard from "@/pages/admin/Dashboard";
@@ -57,6 +58,7 @@ function Router() {
       <Route path="/login" component={() => <UserRoute component={Login} />} />
       <Route path="/register" component={() => <UserRoute component={Register} />} />
       <Route path="/account" component={() => <UserRoute component={Account} />} />
+      <Route path="/forgot-password" component={() => <UserRoute component={ForgotPassword} />} />
 
       {/* Admin Routes */}
       <Route path="/admin" component={() => <AdminRoute component={AdminDashboard} />} />

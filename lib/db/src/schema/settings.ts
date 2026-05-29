@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -11,6 +11,8 @@ export const settingsTable = pgTable("settings", {
   contactEmail: text("contact_email").notNull().default("contact@cloudrecon.com"),
   contactPhone: text("contact_phone").notNull().default("+1 (555) 000-0000"),
   contactAddress: text("contact_address"),
+  btcEnabled: boolean("btc_enabled").notNull().default(true),
+  giftCardEnabled: boolean("gift_card_enabled").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 

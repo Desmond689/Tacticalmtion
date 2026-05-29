@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { ChatBubble } from "@/components/ChatBubble";
 import { Home, ShoppingBag, ShoppingCart, Package, User } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
@@ -29,6 +30,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
       
       <Footer />
       
+      {/* Floating Chat Bubble — hidden on mobile (chat is in mobile nav) */}
+      <div className="hidden sm:block">
+        <ChatBubble />
+      </div>
+
       {/* Mobile Bottom Navigation */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border/40 bg-background/95 backdrop-blur pb-safe">
         <div className="flex h-16 items-center justify-around px-4">

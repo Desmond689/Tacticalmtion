@@ -9,6 +9,8 @@ export const usersTable = pgTable("users", {
   password: text("password").notNull(),
   role: text("role").notNull().default("user"),
   isBanned: boolean("is_banned").notNull().default(false),
+  resetToken: text("reset_token"),
+  resetTokenExpiry: timestamp("reset_token_expiry", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

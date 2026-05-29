@@ -140,7 +140,7 @@ export default function Cart() {
                     )}
                   </div>
                   <div>
-                    <Link href={`/products/${item.product.productId}`} className="font-bold text-base md:text-lg hover:text-primary transition-colors line-clamp-1">
+                    <Link href={`/products/${item.product.id}`} className="font-bold text-base md:text-lg hover:text-primary transition-colors line-clamp-1">
                       {item.product.name}
                     </Link>
                     <p className="text-xs text-muted-foreground font-mono mt-1 uppercase">

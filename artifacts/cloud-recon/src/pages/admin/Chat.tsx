@@ -1,175 +1,252 @@
 import { useState, useRef, useEffect } from "react";
-import { useListConversations, useListChatMessages, useSendChatMessage } from "@workspace/api-client-react";
-import { Conversation } from "@workspace/api-client-react/api.schemas";
+import { useListConversations, useListChatMessages, useSendChatMessage, useUploadFile } from "@workspace/api-client-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Send, User, Search } from "lucide-react";
+import { Send, User, ArrowLeft, Paperclip, X, Download } from "lucide-react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
+import { fileToBase64 } from "@/lib/file-utils";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminChat() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
-  const [search, setSearch] = useState("");
+  const [filePreview, setFilePreview] = useState<{ url: string; name: string; type: string } | null>(null);
+  const [uploading, setUploading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
-  // Poll conversations every 5s
   const { data: conversations, isLoading: loadingConvos } = useListConversations({
-    query: { refetchInterval: 5000, queryKey: ["/api/chat/conversations"] }
+    query: { refetchInterval: 4000, queryKey: ["/api/chat/conversations"] },
   });
 
-  // Poll messages every 2s for selected user
   const { data: messages } = useListChatMessages(
     { userId: selectedUserId || undefined },
     { query: { enabled: !!selectedUserId, refetchInterval: 2000, queryKey: ["/api/chat", selectedUserId] } }
   );
 
   const sendMessage = useSendChatMessage();
+  const uploadFile = useUploadFile();
 
-  // Auto scroll to bottom
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
 
+  const activeConvo = conversations?.find((c) => c.userId === selectedUserId);
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploading(true);
+      const base64 = await fileToBase64(file);
+      const result = await uploadFile.mutateAsync({ data: { data: base64, folder: "chat" } });
+      setFilePreview({ url: result.url, name: file.name, type: file.type });
+    } catch {
+      toast({ title: "File upload failed", variant: "destructive" });
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim() || !selectedUserId) return;
+    if ((!message.trim() && !filePreview) || !selectedUserId) return;
 
     sendMessage.mutate(
-      { data: { message, receiverId: selectedUserId } },
+      { data: { message: message.trim() || " ", receiverId: selectedUserId, fileUrl: filePreview?.url } },
       {
         onSuccess: () => {
           setMessage("");
+          setFilePreview(null);
           queryClient.invalidateQueries({ queryKey: ["/api/chat", selectedUserId] });
           queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations"] });
-        }
+        },
+        onError: () => toast({ title: "Failed to send message", variant: "destructive" }),
       }
     );
   };
 
-  const filteredConvos = conversations?.filter(c => 
-    c.userName?.toLowerCase().includes(search.toLowerCase()) || 
-    c.userEmail?.toLowerCase().includes(search.toLowerCase())
-  );
+  const isImage = (url: string) => /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
+  const isPdf = (url: string) => /\.pdf$/i.test(url);
 
-  const activeConvo = conversations?.find(c => c.userId === selectedUserId);
-
-  return (
-    <div className="h-[calc(100vh-8rem)] min-h-[600px] flex flex-col md:flex-row gap-6">
-      
-      {/* Left Panel: Conversations */}
-      <div className="w-full md:w-80 flex flex-col bg-card rounded-2xl border border-border/50 overflow-hidden shrink-0">
-        <div className="p-4 border-b border-border/50 space-y-4">
-          <h2 className="font-bold uppercase tracking-widest">Active Comm Links</h2>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search..." 
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 bg-background/50 h-10 text-xs" 
-            />
-          </div>
+  // Conversation list view
+  if (!selectedUserId) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Support Chat</h1>
+          <p className="text-muted-foreground text-sm">Manage customer conversations.</p>
         </div>
-        
-        <ScrollArea className="flex-1">
-          <div className="divide-y divide-border/50">
-            {loadingConvos ? (
-              <div className="p-4 text-center text-muted-foreground text-sm uppercase tracking-widest">Scanning...</div>
-            ) : filteredConvos?.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground text-sm">No active links</div>
-            ) : (
-              filteredConvos?.map((convo) => (
-                <div 
+
+        <div className="bg-card border border-border/50 rounded-xl overflow-hidden">
+          {loadingConvos ? (
+            <div className="p-8 text-center text-muted-foreground">Loading conversations...</div>
+          ) : !conversations || conversations.length === 0 ? (
+            <div className="p-12 text-center">
+              <div className="h-14 w-14 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
+                <User className="h-7 w-7 text-muted-foreground" />
+              </div>
+              <p className="font-semibold text-muted-foreground">No conversations yet</p>
+              <p className="text-sm text-muted-foreground mt-1">When customers message you, they'll appear here.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border/40">
+              {conversations.map((convo) => (
+                <button
                   key={convo.userId}
-                  className={`p-4 cursor-pointer transition-colors hover:bg-secondary/50 flex gap-3 ${selectedUserId === convo.userId ? "bg-secondary" : ""}`}
+                  className="w-full text-left p-4 hover:bg-secondary/40 transition-colors flex items-center gap-4"
                   onClick={() => setSelectedUserId(convo.userId)}
                 >
-                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                    <User className="h-5 w-5 text-primary" />
+                  <div className="h-12 w-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                    <User className="h-6 w-6 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-center mb-1">
+                    <div className="flex items-center justify-between mb-0.5">
                       <p className="font-bold text-sm truncate">{convo.userName || convo.userEmail}</p>
                       {convo.lastMessageAt && (
-                        <p className="text-[10px] text-muted-foreground shrink-0 ml-2">
+                        <span className="text-xs text-muted-foreground shrink-0 ml-2">
                           {format(new Date(convo.lastMessageAt), "HH:mm")}
-                        </p>
+                        </span>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground truncate">{convo.lastMessage || "No messages yet"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{convo.userEmail}</p>
+                    <p className="text-xs text-muted-foreground truncate mt-0.5">{convo.lastMessage || "No messages yet"}</p>
                   </div>
                   {convo.unreadCount > 0 && (
                     <Badge className="h-5 w-5 p-0 flex items-center justify-center rounded-full bg-primary text-[10px] shrink-0">
                       {convo.unreadCount}
                     </Badge>
                   )}
-                </div>
-              ))
-            )}
-          </div>
-        </ScrollArea>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Chat view
+  return (
+    <div className="flex flex-col h-[calc(100vh-8rem)]">
+      {/* Header */}
+      <div className="flex items-center gap-3 p-4 bg-card border border-border/50 rounded-t-xl border-b-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 shrink-0"
+          onClick={() => setSelectedUserId(null)}
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div className="h-10 w-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+          <User className="h-5 w-5 text-primary" />
+        </div>
+        <div>
+          <p className="font-bold text-sm">{activeConvo?.userName || activeConvo?.userEmail || "User"}</p>
+          <p className="text-xs text-muted-foreground">{activeConvo?.userEmail}</p>
+        </div>
       </div>
 
-      {/* Right Panel: Chat Window */}
-      <div className="flex-1 flex flex-col bg-card rounded-2xl border border-border/50 overflow-hidden relative">
-        {!selectedUserId ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground z-10 bg-card/80 backdrop-blur-sm">
-            <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center mb-4">
-              <Search className="h-8 w-8 opacity-50" />
-            </div>
-            <p className="uppercase tracking-widest font-bold">Select a Comm Link</p>
-          </div>
-        ) : null}
-
-        <div className="p-4 border-b border-border/50 flex items-center gap-4 bg-secondary/10">
-          <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <User className="h-5 w-5 text-primary" />
-          </div>
-          <div>
-            <h3 className="font-bold">{activeConvo?.userName || activeConvo?.userEmail || "User"}</h3>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest">Encrypted Channel</p>
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-4 space-y-4" ref={scrollRef}>
-          {messages?.map((msg) => {
-            const isMe = msg.isAdmin;
-            return (
-              <div key={msg.id} className={`flex flex-col max-w-[70%] ${isMe ? "ml-auto items-end" : "mr-auto items-start"}`}>
-                <div className={`p-3 rounded-2xl ${
-                  isMe 
-                    ? "bg-primary text-primary-foreground rounded-tr-sm" 
+      {/* Messages */}
+      <div
+        className="flex-1 overflow-y-auto p-4 space-y-3 bg-card border-x border-border/50"
+        ref={scrollRef}
+      >
+        {messages?.map((msg) => {
+          const isMe = msg.isAdmin;
+          return (
+            <div key={msg.id} className={`flex flex-col max-w-[80%] ${isMe ? "ml-auto items-end" : "mr-auto items-start"}`}>
+              <div
+                className={`px-4 py-2.5 rounded-2xl ${
+                  isMe
+                    ? "bg-primary text-primary-foreground rounded-tr-sm"
                     : "bg-secondary rounded-tl-sm"
-                }`}>
+                }`}
+              >
+                {msg.fileUrl && (
+                  <div className="mb-2">
+                    {isImage(msg.fileUrl) ? (
+                      <a href={msg.fileUrl} target="_blank" rel="noopener noreferrer">
+                        <img src={msg.fileUrl} alt="attachment" className="max-w-48 max-h-48 rounded-lg object-cover" />
+                      </a>
+                    ) : (
+                      <a
+                        href={msg.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-xs underline"
+                      >
+                        <Download className="h-3 w-3" /> Download file
+                      </a>
+                    )}
+                  </div>
+                )}
+                {msg.message && msg.message.trim() && (
                   <p className="text-sm whitespace-pre-wrap break-words">{msg.message}</p>
-                </div>
-                <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-widest font-mono">
-                  {format(new Date(msg.createdAt), "HH:mm")}
-                </p>
+                )}
               </div>
-            );
-          })}
-        </div>
+              <p className="text-[10px] text-muted-foreground mt-1 font-mono">
+                {format(new Date(msg.createdAt), "HH:mm")}
+              </p>
+            </div>
+          );
+        })}
+        {messages?.length === 0 && (
+          <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+            No messages yet. Send the first message!
+          </div>
+        )}
+      </div>
 
-        <div className="p-4 border-t border-border/50 bg-secondary/10">
-          <form onSubmit={handleSend} className="flex gap-2">
-            <Input 
-              placeholder="Type message..." 
-              value={message}
-              onChange={e => setMessage(e.target.value)}
-              className="flex-1 bg-background h-12"
-            />
-            <Button type="submit" size="icon" className="h-12 w-12 shrink-0" disabled={sendMessage.isPending || !message.trim()}>
-              <Send className="h-5 w-5" />
-            </Button>
-          </form>
+      {/* File preview */}
+      {filePreview && (
+        <div className="bg-secondary/50 border-x border-border/50 px-4 py-2 flex items-center gap-3">
+          {isImage(filePreview.url) ? (
+            <img src={filePreview.url} alt="" className="h-12 w-12 rounded object-cover" />
+          ) : (
+            <div className="h-12 w-12 rounded bg-secondary flex items-center justify-center">
+              <Paperclip className="h-5 w-5 text-muted-foreground" />
+            </div>
+          )}
+          <span className="text-sm truncate flex-1">{filePreview.name}</span>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setFilePreview(null)}>
+            <X className="h-4 w-4" />
+          </Button>
         </div>
+      )}
+
+      {/* Input */}
+      <div className="p-4 bg-card border border-border/50 rounded-b-xl border-t border-t-border/50">
+        <form onSubmit={handleSend} className="flex gap-2">
+          <label className="cursor-pointer shrink-0">
+            <div className={`h-12 w-12 flex items-center justify-center rounded-lg border border-border hover:bg-secondary transition-colors ${uploading ? "opacity-50 pointer-events-none" : ""}`}>
+              <Paperclip className="h-5 w-5 text-muted-foreground" />
+            </div>
+            <input type="file" accept="image/*,.pdf,.doc,.docx" onChange={handleFileSelect} className="hidden" disabled={uploading} />
+          </label>
+          <Input
+            placeholder={uploading ? "Uploading file..." : "Type a message..."}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            className="flex-1 h-12 bg-background"
+            disabled={uploading}
+          />
+          <Button
+            type="submit"
+            size="icon"
+            className="h-12 w-12 shrink-0"
+            disabled={sendMessage.isPending || uploading || (!message.trim() && !filePreview)}
+          >
+            <Send className="h-5 w-5" />
+          </Button>
+        </form>
       </div>
     </div>
   );

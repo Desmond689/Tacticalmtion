@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ShoppingCart, ArrowLeft, ShieldCheck, Truck, RotateCcw } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -13,12 +13,10 @@ import { useQueryClient } from "@tanstack/react-query";
 export default function ProductDetail() {
   const [, params] = useRoute("/products/:id");
   const id = parseInt(params?.id || "0", 10);
-  
+  const [, setLocation] = useLocation();
+
   const { data: product, isLoading, isError } = useGetProduct(id, {
-    query: {
-      enabled: !!id,
-      queryKey: ["/api/products", id]
-    }
+    query: { enabled: !!id, queryKey: ["/api/products", id] }
   });
 
   const [quantity, setQuantity] = useState(1);
@@ -30,8 +28,8 @@ export default function ProductDetail() {
   const handleAddToCart = () => {
     if (!isAuthenticated) {
       toast({
-        title: "Authentication required",
-        description: "Please login to add items to your cart",
+        title: "Sign in required",
+        description: "Please sign in to add items to your cart.",
         variant: "destructive",
       });
       return;
@@ -43,8 +41,18 @@ export default function ProductDetail() {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
           toast({
-            title: "Added to cart",
-            description: `${quantity}x ${product?.name} has been added to your cart.`,
+            title: "Added to cart!",
+            description: `${quantity}x ${product?.name} added.`,
+            action: (
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0 border-primary/40 text-primary hover:bg-primary/10"
+                onClick={() => setLocation("/cart")}
+              >
+                View Cart
+              </Button>
+            ),
           });
         },
         onError: () => {
@@ -53,7 +61,7 @@ export default function ProductDetail() {
             description: "Could not add item to cart.",
             variant: "destructive",
           });
-        }
+        },
       }
     );
   };
@@ -77,10 +85,8 @@ export default function ProductDetail() {
   if (isError || !product) {
     return (
       <div className="container flex flex-col items-center justify-center min-h-[50vh] py-12">
-        <h2 className="text-2xl font-bold uppercase tracking-tight mb-4">Product Not Found</h2>
-        <Link href="/products">
-          <Button>Back to Shop</Button>
-        </Link>
+        <h2 className="text-2xl font-bold tracking-tight mb-4">Product Not Found</h2>
+        <Link href="/products"><Button>Back to Shop</Button></Link>
       </div>
     );
   }
@@ -95,87 +101,83 @@ export default function ProductDetail() {
       </Link>
 
       <div className="grid md:grid-cols-2 gap-10 lg:gap-16">
-        {/* Product Image */}
         <div className="relative aspect-square bg-card rounded-2xl border border-border/50 overflow-hidden flex items-center justify-center p-8 group">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          
+
           {product.imageUrl ? (
-            <img 
-              src={product.imageUrl} 
-              alt={product.name} 
+            <img
+              src={product.imageUrl}
+              alt={product.name}
               className="w-full h-full object-contain filter drop-shadow-2xl transition-transform duration-700 group-hover:scale-105"
             />
           ) : (
-            <div className="text-muted-foreground font-mono text-sm uppercase tracking-widest">
-              No Image Available
-            </div>
+            <div className="text-muted-foreground text-sm text-center">No Image Available</div>
           )}
-          
+
           <div className="absolute top-4 left-4 flex flex-col gap-2">
-            <Badge className="bg-background/80 backdrop-blur border-border text-foreground uppercase tracking-widest font-mono text-xs py-1 px-3">
+            <Badge className="bg-background/80 backdrop-blur border-border text-foreground text-xs py-1 px-3">
               {product.category}
             </Badge>
             {product.isFeatured && (
-              <Badge className="bg-primary text-primary-foreground uppercase tracking-widest font-mono text-xs py-1 px-3">
+              <Badge className="bg-primary text-primary-foreground text-xs py-1 px-3">
                 Featured
               </Badge>
             )}
           </div>
         </div>
 
-        {/* Product Details */}
         <div className="flex flex-col">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tighter uppercase leading-tight mb-4">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight mb-4">
             {product.name}
           </h1>
-          
+
           <div className="text-3xl font-mono font-bold text-primary mb-6">
             ${product.price.toFixed(2)}
           </div>
-          
+
           <div className="prose prose-invert max-w-none mb-8 text-muted-foreground">
             <p className="leading-relaxed">{product.description || "No description provided."}</p>
           </div>
-          
-          <div className="mb-8 space-y-4">
+
+          <div className="mb-8">
             <div className="flex items-center justify-between py-3 border-b border-border/50">
-              <span className="font-semibold uppercase tracking-wider text-xs text-muted-foreground">Availability</span>
+              <span className="font-semibold text-sm text-muted-foreground">Availability</span>
               {isOutOfStock ? (
-                <Badge variant="destructive" className="uppercase tracking-widest font-bold">Out of Stock</Badge>
+                <Badge variant="destructive">Out of Stock</Badge>
               ) : (
-                <Badge className="bg-green-500/20 text-green-500 hover:bg-green-500/30 uppercase tracking-widest font-bold">
+                <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
                   In Stock ({product.stock})
                 </Badge>
               )}
             </div>
           </div>
 
-          <div className="mt-auto space-y-6 bg-card/50 p-6 rounded-xl border border-border/50">
+          <div className="mt-auto space-y-5 bg-card/50 p-6 rounded-xl border border-border/50">
             <div className="flex items-center gap-4">
-              <div className="flex items-center border border-input rounded-md h-12 bg-background">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-full rounded-none rounded-l-md"
+              <div className="flex items-center border border-input rounded-lg h-12 bg-background">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-full rounded-none rounded-l-lg"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   disabled={isOutOfStock}
                 >
-                  -
+                  −
                 </Button>
                 <div className="w-12 text-center font-mono font-bold">{quantity}</div>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-full rounded-none rounded-r-md"
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-full rounded-none rounded-r-lg"
                   onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
                   disabled={isOutOfStock}
                 >
                   +
                 </Button>
               </div>
-              
-              <Button 
-                className="flex-1 h-12 font-bold tracking-widest uppercase text-base hover:shadow-[0_0_20px_rgba(var(--primary),0.4)] transition-all"
+
+              <Button
+                className="flex-1 h-12 font-bold text-base"
                 disabled={isOutOfStock || addToCart.isPending}
                 onClick={handleAddToCart}
               >
@@ -183,17 +185,17 @@ export default function ProductDetail() {
                 {addToCart.isPending ? "Adding..." : "Add to Cart"}
               </Button>
             </div>
-            
+
             <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/50">
-              <div className="flex flex-col items-center text-center gap-2 text-muted-foreground">
+              <div className="flex flex-col items-center text-center gap-1.5 text-muted-foreground">
                 <Truck className="h-5 w-5 text-primary" />
                 <span className="text-[10px] uppercase tracking-widest font-bold">Fast Delivery</span>
               </div>
-              <div className="flex flex-col items-center text-center gap-2 text-muted-foreground">
+              <div className="flex flex-col items-center text-center gap-1.5 text-muted-foreground">
                 <ShieldCheck className="h-5 w-5 text-primary" />
                 <span className="text-[10px] uppercase tracking-widest font-bold">Authentic</span>
               </div>
-              <div className="flex flex-col items-center text-center gap-2 text-muted-foreground">
+              <div className="flex flex-col items-center text-center gap-1.5 text-muted-foreground">
                 <RotateCcw className="h-5 w-5 text-primary" />
                 <span className="text-[10px] uppercase tracking-widest font-bold">Returns</span>
               </div>

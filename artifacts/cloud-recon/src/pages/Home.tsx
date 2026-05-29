@@ -11,7 +11,7 @@ export default function Home() {
   const recordView = useRecordView();
 
   useEffect(() => {
-    recordView.mutate({});
+    recordView.mutate(undefined as any);
   }, []);
 
   return (
