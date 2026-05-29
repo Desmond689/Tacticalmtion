@@ -161,16 +161,25 @@ router.patch("/orders/:id/status", requireAdmin, async (req, res): Promise<void>
     res.status(400).json({ error: "Invalid order ID" });
     return;
   }
-  const parsed = UpdateOrderStatusBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
+
+  const { status, rejectionReason } = req.body as { status?: string; rejectionReason?: string };
+  if (!status || typeof status !== "string") {
+    res.status(400).json({ error: "status is required" });
     return;
   }
+
+  const updateData: Partial<typeof ordersTable.$inferInsert> = { status };
+
+  if (status === "rejected" && rejectionReason) {
+    updateData.rejectionReason = rejectionReason;
+  }
+
   const [order] = await db
     .update(ordersTable)
-    .set({ status: parsed.data.status })
+    .set(updateData)
     .where(eq(ordersTable.id, id))
     .returning();
+
   if (!order) {
     res.status(404).json({ error: "Order not found" });
     return;

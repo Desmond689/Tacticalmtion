@@ -19,6 +19,7 @@ export const ordersTable = pgTable("orders", {
   giftCardCode: text("gift_card_code"),
   proofImageUrl: text("proof_image_url"),
   btcAddress: text("btc_address"),
+  rejectionReason: text("rejection_reason"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
