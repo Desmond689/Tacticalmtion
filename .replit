@@ -1,4 +1,4 @@
-modules = ["nodejs-24"]
+modules = ["nodejs-24", "postgresql-16"]
 
 [deployment]
 router = "application"
@@ -25,3 +25,18 @@ timeoutMs = 20000
 CLOUDINARY_CLOUD_NAME = "dhkft0nnj"
 CLOUDINARY_API_KEY = "452453277896315"
 JWT_SECRET = "cloudrecon_jwt_secret_2025_vape_store_secure_key"
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[[ports]]
+localPort = 8081
+externalPort = 8081
+
+[[ports]]
+localPort = 25332
+externalPort = 3000
+
+[nix]
+channel = "stable-25_05"

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Cloud Recon Vape Store"
+version = "1.0.0"
+id = "artifacts/cloud-recon"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25332
+
+[services.development]
+run = "pnpm --filter @workspace/cloud-recon run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cloud-recon", "run", "build" ]
+publicDir = "artifacts/cloud-recon/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25332"
+BASE_PATH = "/"
