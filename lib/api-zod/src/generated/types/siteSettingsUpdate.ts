@@ -14,4 +14,6 @@ export interface SiteSettingsUpdate {
   contactEmail?: string;
   contactPhone?: string;
   contactAddress?: string;
+  btcEnabled?: boolean;
+  giftCardEnabled?: boolean;
 }

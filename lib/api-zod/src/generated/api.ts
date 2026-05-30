@@ -517,7 +517,9 @@ export const GetSettingsResponse = zod.object({
   "footerText": zod.string(),
   "contactEmail": zod.string(),
   "contactPhone": zod.string(),
-  "contactAddress": zod.string().nullish()
+  "contactAddress": zod.string().nullish(),
+  "btcEnabled": zod.boolean().optional(),
+  "giftCardEnabled": zod.boolean().optional()
 })
 
 
@@ -531,7 +533,9 @@ export const UpdateSettingsBody = zod.object({
   "footerText": zod.string().optional(),
   "contactEmail": zod.string().optional(),
   "contactPhone": zod.string().optional(),
-  "contactAddress": zod.string().optional()
+  "contactAddress": zod.string().optional(),
+  "btcEnabled": zod.boolean().optional(),
+  "giftCardEnabled": zod.boolean().optional()
 })
 
 export const UpdateSettingsResponse = zod.object({
@@ -542,7 +546,9 @@ export const UpdateSettingsResponse = zod.object({
   "footerText": zod.string(),
   "contactEmail": zod.string(),
   "contactPhone": zod.string(),
-  "contactAddress": zod.string().nullish()
+  "contactAddress": zod.string().nullish(),
+  "btcEnabled": zod.boolean().optional(),
+  "giftCardEnabled": zod.boolean().optional()
 })
 
 

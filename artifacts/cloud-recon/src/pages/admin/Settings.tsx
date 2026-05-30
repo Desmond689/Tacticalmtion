@@ -61,8 +61,8 @@ export default function AdminSettings() {
         contactEmail: settings.contactEmail,
         contactPhone: settings.contactPhone,
         contactAddress: settings.contactAddress || "",
-        btcEnabled: (settings as any).btcEnabled ?? true,
-        giftCardEnabled: (settings as any).giftCardEnabled ?? true,
+        btcEnabled: settings.btcEnabled ?? true,
+        giftCardEnabled: settings.giftCardEnabled ?? true,
       };
       form.reset(vals);
       setLogoPreview(settings.logoUrl || "");
@@ -93,7 +93,7 @@ export default function AdminSettings() {
 
   const onSubmit = (data: SettingsFormValues) => {
     updateSettings.mutate(
-      { data: data as any },
+      { data },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ["/api/settings"] });

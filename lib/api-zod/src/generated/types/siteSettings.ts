@@ -17,4 +17,6 @@ export interface SiteSettings {
   contactPhone: string;
   /** @nullable */
   contactAddress?: string | null;
+  btcEnabled?: boolean;
+  giftCardEnabled?: boolean;
 }
