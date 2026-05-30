@@ -943,6 +943,10 @@ components:
           type: string
         contactAddress:
           type: ["string", "null"]
+        btcEnabled:
+          type: boolean
+        giftCardEnabled:
+          type: boolean
 
     SiteSettingsUpdate:
       type: object
@@ -961,6 +965,10 @@ components:
           type: string
         contactAddress:
           type: string
+        btcEnabled:
+          type: boolean
+        giftCardEnabled:
+          type: boolean
 
     # Analytics
     AnalyticsStats:

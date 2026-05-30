@@ -126,8 +126,8 @@ export default function Checkout() {
     );
   }
 
-  const btcEnabled = (settings as any)?.btcEnabled ?? true;
-  const giftCardEnabled = (settings as any)?.giftCardEnabled ?? true;
+  const btcEnabled = settings?.btcEnabled ?? true;
+  const giftCardEnabled = settings?.giftCardEnabled ?? true;
 
   return (
     <div className="container max-w-6xl py-10">
