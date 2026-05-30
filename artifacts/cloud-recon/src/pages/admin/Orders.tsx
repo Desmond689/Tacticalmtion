@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
-import { Eye, ChevronRight, Download } from "lucide-react";
+import { Eye, ChevronRight, Download, X as XIcon, ZoomIn } from "lucide-react";
+import { downloadImage } from "@/lib/file-utils";
 
 const ORDER_STATUSES = ["pending", "awaiting_payment", "payment_submitted", "under_review", "paid", "rejected"];
 
@@ -31,6 +32,7 @@ export default function AdminOrders() {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
   const [pendingStatus, setPendingStatus] = useState<string>("");
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   const handleStatusChange = (orderId: number, status: string, reason?: string) => {
     updateStatus.mutate(
@@ -205,21 +207,22 @@ export default function AdminOrders() {
                 <div className="space-y-3">
                   <h3 className="font-semibold text-xs uppercase tracking-widest text-muted-foreground">Payment Proof</h3>
                   <div className="bg-secondary/20 p-3 rounded-xl border border-border/50 inline-block">
-                    <a href={(selectedOrder as any).proofImageUrl} target="_blank" rel="noopener noreferrer">
+                    <div className="relative group cursor-pointer" onClick={() => setLightboxUrl((selectedOrder as any).proofImageUrl)}>
                       <img
                         src={(selectedOrder as any).proofImageUrl}
                         alt="Payment Proof"
                         className="max-w-xs max-h-64 rounded-lg object-contain"
                       />
-                    </a>
-                    <a
-                      href={(selectedOrder as any).proofImageUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                        <ZoomIn className="h-8 w-8 text-white" />
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => downloadImage((selectedOrder as any).proofImageUrl, `proof-order-${selectedOrder?.id}.jpg`)}
                       className="flex items-center gap-1 text-xs text-primary mt-2 hover:underline"
                     >
                       <Download className="h-3 w-3" /> Download proof
-                    </a>
+                    </button>
                   </div>
                 </div>
               )}
@@ -287,6 +290,34 @@ export default function AdminOrders() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Image Lightbox */}
+      {lightboxUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <button
+            className="absolute top-4 right-4 text-white hover:text-gray-300 z-10"
+            onClick={() => setLightboxUrl(null)}
+          >
+            <XIcon className="h-8 w-8" />
+          </button>
+          <div className="flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={lightboxUrl}
+              alt="Full size"
+              className="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl"
+            />
+            <button
+              onClick={() => downloadImage(lightboxUrl, "proof.jpg")}
+              className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors"
+            >
+              <Download className="h-4 w-4" /> Download Image
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

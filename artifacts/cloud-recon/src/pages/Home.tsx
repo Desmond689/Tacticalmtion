@@ -17,31 +17,31 @@ export default function Home() {
   return (
     <div className="flex flex-col w-full">
       {/* Hero Section */}
-      <section className="relative w-full h-[80vh] min-h-[600px] flex items-center justify-center overflow-hidden">
+      <section className="relative w-full h-[55vh] min-h-[340px] md:h-[80vh] md:min-h-[560px] flex items-center justify-center overflow-hidden">
         {/* Abstract dark neon background */}
         <div className="absolute inset-0 bg-background z-0">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-background to-background" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] md:w-[800px] md:h-[800px] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
         </div>
         
-        <div className="container relative z-10 text-center px-4 max-w-4xl mx-auto flex flex-col items-center gap-6">
-          <Badge className="bg-primary/20 text-primary hover:bg-primary/30 border-primary/50 text-sm px-4 py-1 animate-in slide-in-from-bottom-4 duration-500">
+        <div className="container relative z-10 text-center px-4 max-w-4xl mx-auto flex flex-col items-center gap-4 md:gap-6">
+          <Badge className="bg-primary/20 text-primary hover:bg-primary/30 border-primary/50 text-xs md:text-sm px-3 py-1 animate-in slide-in-from-bottom-4 duration-500">
             Premium Vape Experience
           </Badge>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tighter uppercase font-mono animate-in slide-in-from-bottom-6 duration-700">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter uppercase font-mono animate-in slide-in-from-bottom-6 duration-700 leading-tight">
             Into The <span className="text-primary drop-shadow-[0_0_15px_rgba(var(--primary),0.8)]">Cloud</span>
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl animate-in slide-in-from-bottom-8 duration-1000">
+          <p className="text-sm md:text-xl text-muted-foreground max-w-2xl animate-in slide-in-from-bottom-8 duration-1000 hidden sm:block">
             Sleek hardware. Premium liquids. Unmatched atmosphere. Elevate your vaping experience with TacticalMotion.
           </p>
-          <div className="flex items-center gap-4 mt-4 animate-in slide-in-from-bottom-10 duration-1000">
+          <div className="flex items-center gap-3 mt-2 md:mt-4 animate-in slide-in-from-bottom-10 duration-1000">
             <Link href="/products">
-              <Button size="lg" className="h-14 px-8 text-lg font-bold tracking-widest uppercase hover:shadow-[0_0_20px_rgba(var(--primary),0.5)] transition-all">
+              <Button size="lg" className="h-10 md:h-14 px-5 md:px-8 text-sm md:text-lg font-bold tracking-widest uppercase hover:shadow-[0_0_20px_rgba(var(--primary),0.5)] transition-all">
                 Shop Collection
               </Button>
             </Link>
             <Link href="/products?category=hardware">
-              <Button variant="outline" size="lg" className="h-14 px-8 text-lg font-bold tracking-widest uppercase border-primary/50 hover:bg-primary/10">
+              <Button variant="outline" size="lg" className="h-10 md:h-14 px-5 md:px-8 text-sm md:text-lg font-bold tracking-widest uppercase border-primary/50 hover:bg-primary/10">
                 View Hardware
               </Button>
             </Link>

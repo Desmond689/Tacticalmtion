@@ -4,10 +4,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Send, User, ArrowLeft, Paperclip, X, Download } from "lucide-react";
+import { Send, User, ArrowLeft, Paperclip, X, Download, ZoomIn } from "lucide-react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
-import { fileToBase64 } from "@/lib/file-utils";
+import { fileToBase64, downloadImage } from "@/lib/file-utils";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AdminChat() {
@@ -15,6 +15,7 @@ export default function AdminChat() {
   const [message, setMessage] = useState("");
   const [filePreview, setFilePreview] = useState<{ url: string; name: string; type: string } | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -173,18 +174,19 @@ export default function AdminChat() {
                 {msg.fileUrl && (
                   <div className="mb-2">
                     {isImage(msg.fileUrl) ? (
-                      <a href={msg.fileUrl} target="_blank" rel="noopener noreferrer">
+                      <div className="relative group cursor-pointer" onClick={() => setLightboxUrl(msg.fileUrl!)}>
                         <img src={msg.fileUrl} alt="attachment" className="max-w-48 max-h-48 rounded-lg object-cover" />
-                      </a>
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                          <ZoomIn className="h-6 w-6 text-white" />
+                        </div>
+                      </div>
                     ) : (
-                      <a
-                        href={msg.fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        onClick={() => downloadImage(msg.fileUrl!, "file")}
                         className="flex items-center gap-2 text-xs underline"
                       >
                         <Download className="h-3 w-3" /> Download file
-                      </a>
+                      </button>
                     )}
                   </div>
                 )}
@@ -248,6 +250,34 @@ export default function AdminChat() {
           </Button>
         </form>
       </div>
+
+      {/* Image Lightbox */}
+      {lightboxUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <button
+            className="absolute top-4 right-4 text-white hover:text-gray-300 z-10"
+            onClick={() => setLightboxUrl(null)}
+          >
+            <X className="h-8 w-8" />
+          </button>
+          <div className="flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={lightboxUrl}
+              alt="Full size"
+              className="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl"
+            />
+            <button
+              onClick={() => downloadImage(lightboxUrl, "chat-image.jpg")}
+              className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors"
+            >
+              <Download className="h-4 w-4" /> Download Image
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
