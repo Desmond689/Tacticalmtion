@@ -139,18 +139,28 @@ export default function Cart() {
                       <ShoppingCart className="h-6 w-6 text-muted-foreground" />
                     )}
                   </div>
-                  <div>
+                  <div className="flex-1 min-w-0">
                     <Link href={`/products/${item.product.id}`} className="font-bold text-base md:text-lg hover:text-primary transition-colors line-clamp-1">
                       {item.product.name}
                     </Link>
                     <p className="text-xs text-muted-foreground font-mono mt-1 uppercase">
                       Stock: {item.product.stock}
                     </p>
+                    {/* Mobile: price + remove inline */}
+                    <div className="flex items-center gap-3 mt-2 md:hidden">
+                      <span className="font-mono font-bold text-sm">${item.product.price.toFixed(2)}</span>
+                      <button
+                        onClick={() => handleRemove(item.id)}
+                        disabled={removeItem.isPending}
+                        className="text-xs text-destructive hover:underline flex items-center gap-1"
+                      >
+                        <Trash2 className="h-3 w-3" /> Remove
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <div className="col-span-1 md:col-span-2 text-left md:text-center">
-                  <span className="md:hidden text-xs text-muted-foreground uppercase mr-2">Price:</span>
+                <div className="hidden md:block col-span-2 text-center">
                   <span className="font-mono font-bold">${item.product.price.toFixed(2)}</span>
                 </div>
 
@@ -178,7 +188,7 @@ export default function Cart() {
                   </div>
                 </div>
 
-                <div className="col-span-1 md:col-span-1 flex justify-end md:justify-center absolute md:static top-4 right-4">
+                <div className="hidden md:flex col-span-1 justify-center">
                   <Button 
                     variant="ghost" 
                     size="icon" 
