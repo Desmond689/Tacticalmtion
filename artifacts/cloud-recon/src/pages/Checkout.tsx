@@ -23,7 +23,7 @@ const checkoutSchema = z.object({
   paymentMethod: z.enum(["btc", "gift_card"]),
   txid: z.string().optional(),
   giftCardCode: z.string().optional(),
-  proofImageUrl: z.string().optional(),
+  proofImageUrl: z.string().min(1, "Payment proof is required before placing order"),
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
@@ -261,7 +261,10 @@ export default function Checkout() {
 
               {/* Payment proof upload */}
               <div className="pt-2 border-t border-border/50 space-y-3">
-                <label className="text-sm font-medium block">Payment Proof (Recommended)</label>
+                <label className="text-sm font-medium block">
+                  Payment Proof <span className="text-destructive">*</span>
+                  <span className="text-xs text-muted-foreground ml-2">(Required before placing order)</span>
+                </label>
                 <p className="text-xs text-muted-foreground">Upload a screenshot of your payment to speed up verification.</p>
 
                 {proofPreview ? (
@@ -333,9 +336,11 @@ export default function Checkout() {
               <Button
                 type="submit"
                 className="w-full h-13 text-base font-bold"
-                disabled={createOrder.isPending || uploading}
+                disabled={createOrder.isPending || uploading || !proofPreview}
               >
-                {createOrder.isPending ? "Placing order..." : "Place Order"}
+                {createOrder.isPending ? "Placing order..." : 
+                 !proofPreview ? "Upload Payment Proof to Continue" : 
+                 "Place Order"}
               </Button>
               <p className="text-xs text-muted-foreground text-center mt-3">Your order will be reviewed once payment is confirmed.</p>
             </div>
